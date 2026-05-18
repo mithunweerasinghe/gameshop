@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS GRID — Gaming Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #020408;
+    --bg-deep: #060d14;
+    --bg-panel: #0a1420;
+    --bg-card: #0d1b2a;
+    --neon-cyan: #00f5ff;
+    --neon-pink: #ff0090;
+    --neon-green: #00ff88;
+    --neon-orange: #ff6b00;
+    --accent-blue: #0066ff;
+    --text-primary: #e8f4f8;
+    --text-secondary: #7a9ab0;
+    --text-dim: #3a5a70;
+    --border-glow: rgba(0, 245, 255, 0.15);
+    --border-hot: rgba(255, 0, 144, 0.3);
+    --grid-line: rgba(0, 245, 255, 0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--neon-cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, background 0.2s;
+    box-shadow: 0 0 10px var(--neon-cyan), 0 0 30px rgba(0,245,255,0.4);
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,245,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.04) 2px,
+      rgba(0,0,0,0.04) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 72px;
+    background: rgba(2,4,8,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-glow);
+  }
+
+  nav::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-pink), transparent);
+    animation: navline 4s ease-in-out infinite;
+  }
+
+  @keyframes navline {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    position: relative;
+  }
+
+  .logo span {
+    font-size: 0.6rem;
+    letter-spacing: 8px;
+    display: block;
+    background: none;
+    -webkit-text-fill-color: var(--text-dim);
+    font-weight: 400;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    text-decoration: none;
+    position: relative;
+    transition: color 0.3s;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--neon-cyan);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--neon-cyan); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .btn-cart {
+    position: relative;
+    background: transparent;
+    border: 1px solid rgba(0,245,255,0.3);
+    color: var(--neon-cyan);
+    padding: 8px 20px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-cart:hover {
+    background: rgba(0,245,255,0.1);
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 20px rgba(0,245,255,0.2);
+  }
+
+  .cart-badge {
+    position: absolute;
+    top: -6px; right: -6px;
+    width: 18px; height: 18px;
+    background: var(--neon-pink);
+    border-radius: 50%;
+    font-size: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 0 10px var(--neon-pink);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 0 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(0,102,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(255,0,144,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse 30% 40% at 80% 20%, rgba(0,245,255,0.05) 0%, transparent 50%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--neon-green);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--neon-green);
+    box-shadow: 0 0 8px var(--neon-green);
+  }
+
+  .pulse-dot {
+    width: 6px; height: 6px;
+    background: var(--neon-green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--neon-green);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    line-height: 1.0;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero h1 .line-cyan {
+    display: block;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 40px rgba(0,245,255,0.5);
+  }
+
+  .hero h1 .line-white {
+    display: block;
+    color: var(--text-primary);
+  }
+
+  .hero h1 .line-outline {
+    display: block;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+    color: transparent;
+  }
+
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    letter-spacing: 0.5px;
+    max-width: 480px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 40px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--neon-cyan), var(--accent-blue));
+    color: var(--bg-void);
+    border: none;
+    padding: 14px 36px;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .btn-primary:hover::before { transform: translateX(100%); }
+  .btn-primary:hover { box-shadow: 0 0 30px rgba(0,245,255,0.5); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--text-secondary);
+    padding: 14px 36px;
+    font-family: 'Orbitron', monospace;
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.3s;
+  }
+
+  .btn-secondary:hover {
+    border-color: rgba(255,255,255,0.4);
+    color: var(--text-primary);
+  }
+
+  .hero-stats {
+    position: absolute;
+    right: 80px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    opacity: 0;
+    animation: fadeLeft 0.8s 1s forwards;
+  }
+
+  .stat-item {
+    text-align: right;
+    border-right: 2px solid rgba(0,245,255,0.2);
+    padding-right: 20px;
+    position: relative;
+  }
+
+  .stat-item::before {
+    content: '';
+    position: absolute;
+    right: -2px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--neon-cyan);
+    box-shadow: 0 0 8px var(--neon-cyan);
+    transform: scaleY(0);
+    animation: scaleY 0.4s ease forwards;
+  }
+
+  .stat-item:nth-child(1)::before { animation-delay: 1.2s; }
+  .stat-item:nth-child(2)::before { animation-delay: 1.4s; }
+  .stat-item:nth-child(3)::before { animation-delay: 1.6s; }
+
+  @keyframes scaleY {
+    to { transform: scaleY(1); }
+  }
+
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 20px rgba(0,245,255,0.4);
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* TICKER */
+  .ticker {
+    position: relative;
+    background: var(--bg-deep);
+    border-top: 1px solid rgba(0,245,255,0.1);
+    border-bottom: 1px solid rgba(0,245,255,0.1);
+    padding: 14px 0;
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  .ticker-inner {
+    display: flex;
+    gap: 60px;
+    animation: ticker 25s linear infinite;
+    white-space: nowrap;
+  }
+
+  .ticker-item {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .ticker-item .highlight { color: var(--neon-green); }
+  .ticker-item .sep { color: var(--neon-cyan); opacity: 0.4; }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translate(30px, -50%); }
+    to { opacity: 1; transform: translate(0, -50%); }
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 2;
+    padding: 80px 80px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 48px;
+  }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--neon-cyan);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::before {
+    content: '//';
+    color: var(--text-dim);
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .view-all {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--neon-cyan);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: gap 0.3s;
+  }
+
+  .view-all:hover { gap: 14px; }
+  .view-all::after { content: '→'; }
+
+  /* FEATURED GAME — LARGE CARD */
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2px;
+  }
+
+  .featured-main {
+    position: relative;
+    background: var(--bg-card);
+    overflow: hidden;
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 40px;
+    cursor: none;
+    border: 1px solid var(--border-glow);
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+
+  .featured-main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 60% 30%, rgba(0,102,255,0.15) 0%, transparent 70%),
+      linear-gradient(to bottom, transparent 30%, rgba(2,4,8,0.95) 100%);
+    z-index: 1;
+  }
+
+  .featured-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 40%, rgba(0,66,255,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 80% 20%, rgba(0,245,255,0.08) 0%, transparent 60%);
+  }
+
+  /* Decorative game image placeholder */
+  .featured-art {
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 65%;
+    background: linear-gradient(135deg, rgba(0,102,255,0.05) 0%, rgba(0,245,255,0.08) 100%);
+    overflow: hidden;
+  }
+
+  .featured-art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(0,245,255,0.06) 0%, transparent 70%);
+  }
+
+  /* Geometric decorative shape for featured art */
+  .art-shape {
+    position: absolute;
+    width: 300px; height: 300px;
+    border: 1px solid rgba(0,245,255,0.1);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(15deg);
+    animation: rotate 20s linear infinite;
+  }
+
+  .art-shape:nth-child(2) {
+    width: 220px; height: 220px;
+    border-color: rgba(255,0,144,0.1);
+    animation: rotate 15s linear infinite reverse;
+  }
+
+  .art-shape:nth-child(3) {
+    width: 140px; height: 140px;
+    border-color: rgba(0,245,255,0.15);
+    animation: rotate 10s linear infinite;
+  }
+
+  .art-icon {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 6rem;
+    opacity: 0.15;
+    filter: drop-shadow(0 0 30px rgba(0,245,255,0.3));
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes rotate {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+    50% { transform: translate(-50%, -50%) translateY(-15px); }
+  }
+
+  .featured-meta {
+    position: relative;
+    z-index: 2;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: 1px solid;
+    margin-bottom: 16px;
+  }
+
+  .badge-new {
+    color: var(--neon-green);
+    border-color: rgba(0,255,136,0.3);
+    background: rgba(0,255,136,0.05);
+    box-shadow: 0 0 10px rgba(0,255,136,0.1);
+  }
+
+  .badge-hot {
+    color: var(--neon-pink);
+    border-color: rgba(255,0,144,0.3);
+    background: rgba(255,0,144,0.05);
+    box-shadow: 0 0 10px rgba(255,0,144,0.1);
+  }
+
+  .badge-sale {
+    color: var(--neon-orange);
+    border-color: rgba(255,107,0,0.3);
+    background: rgba(255,107,0,0.05);
+  }
+
+  .featured-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 2.2rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    text-shadow: 0 0 40px rgba(0,245,255,0.2);
+  }
+
+  .featured-genre {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .featured-price-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .price-current {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.8rem;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 20px rgba(0,245,255,0.4);
+  }
+
+  .price-old {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--text-dim);
+    text-decoration: line-through;
+  }
+
+  .discount-tag {
+    background: var(--neon-pink);
+    color: #fff;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+
+  /* FEATURED SIDE PANEL */
+  .featured-side {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* GAME CARDS */
+  .game-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    overflow: hidden;
+    cursor: none;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative;
+    display: flex;
+    gap: 0;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+
+  .game-card:hover {
+    border-color: rgba(0,245,255,0.4);
+    transform: translateX(4px);
+  }
+
+  .game-card:hover .card-glow { opacity: 1; }
+
+  .card-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 0% 50%, rgba(0,245,255,0.04) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .card-art {
+    width: 100px;
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent, rgba(13,27,42,0.6));
+  }
+
+  .card-body {
+    flex: 1;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .card-genre {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .card-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .card-price {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--neon-cyan);
+  }
+
+  .card-rating {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--neon-orange);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* GAMES GRID */
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+
+  .game-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    overflow: hidden;
+    cursor: none;
+    transition: all 0.3s;
+    position: relative;
+    aspect-ratio: 3/4;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  }
+
+  .game-tile:hover {
+    border-color: rgba(0,245,255,0.5);
+    transform: translateY(-6px);
+    z-index: 2;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(0,245,255,0.1);
+  }
+
+  .tile-art {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    transition: transform 0.4s, filter 0.4s;
+  }
+
+  .game-tile:hover .tile-art {
+    transform: scale(1.05);
+    filter: brightness(1.2);
+  }
+
+  .tile-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgba(6,13,20,0.97) 100%);
+  }
+
+  .tile-hover-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(0,245,255,0.06) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .game-tile:hover .tile-hover-overlay { opacity: 1; }
+
+  .tile-content {
+    position: relative;
+    z-index: 2;
+    padding: 20px 16px;
+  }
+
+  .tile-badge {
+    position: absolute;
+    top: 16px; left: 0;
+    padding: 4px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .tile-badge.cyan {
+    background: rgba(0,245,255,0.15);
+    color: var(--neon-cyan);
+    border-right: 2px solid var(--neon-cyan);
+  }
+
+  .tile-badge.pink {
+    background: rgba(255,0,144,0.15);
+    color: var(--neon-pink);
+    border-right: 2px solid var(--neon-pink);
+  }
+
+  .tile-badge.green {
+    background: rgba(0,255,136,0.15);
+    color: var(--neon-green);
+    border-right: 2px solid var(--neon-green);
+  }
+
+  .tile-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .tile-sub {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .tile-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tile-price {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px rgba(0,245,255,0.3);
+  }
+
+  .tile-price.free {
+    color: var(--neon-green);
+    text-shadow: 0 0 10px rgba(0,255,136,0.3);
+  }
+
+  .add-btn {
+    width: 32px; height: 32px;
+    background: rgba(0,245,255,0.1);
+    border: 1px solid rgba(0,245,255,0.3);
+    color: var(--neon-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    cursor: none;
+    transition: all 0.3s;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+
+  .add-btn:hover {
+    background: rgba(0,245,255,0.2);
+    box-shadow: 0 0 15px rgba(0,245,255,0.2);
+  }
+
+  /* DEALS SECTION */
+  .deals-section {
+    background: var(--bg-deep);
+    border-top: 1px solid var(--border-glow);
+    border-bottom: 1px solid var(--border-glow);
+  }
+
+  .deals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .deal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    padding: 28px;
+    cursor: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+
+  .deal-card:hover {
+    border-color: rgba(255,0,144,0.4);
+    box-shadow: 0 0 30px rgba(255,0,144,0.08);
+  }
+
+  .deal-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon-pink), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .deal-card:hover::before { opacity: 1; }
+
+  .deal-art {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .deal-title {
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .deal-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  .deal-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .deal-price-group { }
+
+  .deal-price {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.4rem;
+    color: var(--neon-pink);
+    text-shadow: 0 0 15px rgba(255,0,144,0.3);
+  }
+
+  .deal-original {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    text-decoration: line-through;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .deal-save {
+    display: inline-block;
+    background: rgba(255,0,144,0.15);
+    color: var(--neon-pink);
+    border: 1px solid rgba(255,0,144,0.3);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    margin-top: 4px;
+  }
+
+  .deal-countdown {
+    text-align: right;
+  }
+
+  .countdown-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .countdown-time {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--neon-orange);
+    text-shadow: 0 0 10px rgba(255,107,0,0.3);
+  }
+
+  /* CATEGORIES */
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+  }
+
+  .cat-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    padding: 24px 16px;
+    text-align: center;
+    cursor: none;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+
+  .cat-item:hover {
+    background: rgba(0,245,255,0.05);
+    border-color: rgba(0,245,255,0.3);
+    transform: translateY(-4px);
+  }
+
+  .cat-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 10px;
+    transition: transform 0.3s;
+  }
+
+  .cat-item:hover .cat-icon { transform: scale(1.2); }
+
+  .cat-name {
+    font-family: 'Orbitron', monospace;
+    font-weight: 600;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    transition: color 0.3s;
+  }
+
+  .cat-item:hover .cat-name { color: var(--neon-cyan); }
+
+  .cat-count {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 2;
+    background: var(--bg-deep);
+    border-top: 1px solid var(--border-glow);
+    padding: 60px 80px 40px;
+  }
+
+  footer::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 80px; right: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    opacity: 0.3;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+  }
+
+  .footer-brand .logo { font-size: 1.1rem; }
+
+  .footer-tagline {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-top: 16px;
+    max-width: 260px;
+  }
+
+  .footer-social {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .social-btn {
+    width: 38px; height: 38px;
+    border: 1px solid rgba(0,245,255,0.15);
+    background: transparent;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    cursor: none;
+    transition: all 0.3s;
+    clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%);
+  }
+
+  .social-btn:hover {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 15px rgba(0,245,255,0.15);
+  }
+
+  .footer-col h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-col a {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: color 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .footer-col a::before {
+    content: '›';
+    color: var(--neon-cyan);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .footer-col a:hover { color: var(--text-secondary); }
+  .footer-col a:hover::before { opacity: 1; }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 30px;
+    border-top: 1px solid rgba(0,245,255,0.06);
+  }
+
+  .footer-copy {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .footer-copy span { color: var(--neon-cyan); }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .status-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--neon-green);
+    box-shadow: 0 0 6px var(--neon-green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* CORNER DECORATORS */
+  .corner-tl, .corner-br {
+    position: absolute;
+    width: 20px; height: 20px;
+    pointer-events: none;
+  }
+
+  .corner-tl {
+    top: 0; left: 0;
+    border-top: 2px solid var(--neon-cyan);
+    border-left: 2px solid var(--neon-cyan);
+  }
+
+  .corner-br {
+    bottom: 0; right: 0;
+    border-bottom: 2px solid var(--neon-cyan);
+    border-right: 2px solid var(--neon-cyan);
+  }
+
+  /* UTILITY */
+  .relative { position: relative; }
+
+  /* HOVER EFFECTS ON FEATURED MAIN */
+  .featured-main .add-to-cart {
+    margin-top: 20px;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--accent-blue));
+    color: var(--bg-void);
+    border: none;
+    padding: 12px 28px;
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .featured-main .add-to-cart:hover {
+    box-shadow: 0 0 30px rgba(0,245,255,0.4);
+  }
+
+  /* STARS */
+  .stars {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+
+  .star { color: var(--neon-orange); font-size: 0.7rem; }
+  .star.empty { color: var(--text-dim); }
+
+  /* PLATFORM TAGS */
+  .platform-tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ptag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    NEXUS GRID
+    <span>// DIGITAL GAME STORE</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#">Store</a></li>
+    <li><a href="#">New Releases</a></li>
+    <li><a href="#">Deals</a></li>
+    <li><a href="#">Community</a></li>
+    <li><a href="#">Library</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-cart">
+      ⟁ CART
+      <span class="cart-badge">3</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">
+      <div class="pulse-dot"></div>
+      NEW SEASON LAUNCH
+    </div>
+    <h1>
+      <span class="line-cyan">NEXT-GEN</span>
+      <span class="line-white">GAMING</span>
+      <span class="line-outline">UNIVERSE</span>
+    </h1>
+    <p class="hero-sub">Explore thousands of titles across every genre. From AAA blockbusters to indie masterpieces — your next obsession is one click away.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">⟁ BROWSE STORE</button>
+      <button class="btn-secondary">VIEW DEALS</button>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">12K+</div>
+      <div class="stat-label">Games</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">4.2M</div>
+      <div class="stat-label">Players</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">99%</div>
+      <div class="stat-label">Uptime</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item"><span class="sep">◈</span> CYBERPUNK 2.0 DLC <span class="highlight">−40%</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> ELDEN RING DLC <span class="highlight">NEW</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> WEEKEND FLASH SALE <span class="highlight">UP TO 80% OFF</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> STALKER 2 <span class="highlight">JUST RELEASED</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> FREE GAME THIS WEEK <span class="highlight">CLAIM NOW</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> HOLLOW KNIGHT: SILKSONG <span class="highlight">PRE-ORDER</span></span>
+    <!-- Duplicate for seamless loop -->
+    <span class="ticker-item"><span class="sep">◈</span> CYBERPUNK 2.0 DLC <span class="highlight">−40%</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> ELDEN RING DLC <span class="highlight">NEW</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> WEEKEND FLASH SALE <span class="highlight">UP TO 80% OFF</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> STALKER 2 <span class="highlight">JUST RELEASED</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> FREE GAME THIS WEEK <span class="highlight">CLAIM NOW</span></span>
+    <span class="ticker-item"><span class="sep">◈</span> HOLLOW KNIGHT: SILKSONG <span class="highlight">PRE-ORDER</span></span>
+  </div>
+</div>
+
+<!-- FEATURED -->
+<section>
+  <div class="section-header">
+    <div>
+      <div class="section-label">FEATURED</div>
+      <h2 class="section-title">EDITOR'S PICKS</h2>
+    </div>
+    <a href="#" class="view-all">View All</a>
+  </div>
+
+  <div class="featured-grid">
+    <!-- Main Featured -->
+    <div class="featured-main">
+      <div class="corner-tl"></div>
+      <div class="corner-br"></div>
+      <div class="featured-bg"></div>
+      <div class="featured-art">
+        <div class="art-shape"></div>
+        <div class="art-shape"></div>
+        <div class="art-shape"></div>
+        <div class="art-icon">⚔️</div>
+      </div>
+      <div class="featured-meta">
+        <span class="badge badge-hot">🔥 HOT</span>
+        <div class="stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          <span style="margin-left:6px;font-family:'Share Tech Mono';font-size:.65rem;color:var(--text-dim);letter-spacing:1px;">4.9 (2.1K REVIEWS)</span>
+        </div>
+        <div class="featured-title">STARFALL: VOID ASCENT</div>
+        <div class="featured-genre">ACTION RPG · OPEN WORLD · SCI-FI</div>
+        <div class="platform-tags">
+          <span class="ptag">PC</span>
+          <span class="ptag">PS5</span>
+          <span class="ptag">XBOX</span>
+        </div>
+        <div class="featured-price-row" style="margin-top:20px;">
+          <span class="price-current">$39.99</span>
+          <span class="price-old">$59.99</span>
+          <span class="discount-tag">-33%</span>
+        </div>
+        <button class="add-to-cart">⟁ ADD TO CART</button>
+      </div>
+    </div>
+
+    <!-- Side Cards -->
+    <div class="featured-side">
+      <div class="game-card">
+        <div class="card-glow"></div>
+        <div class="card-art" style="background: linear-gradient(135deg, rgba(255,0,144,0.15), rgba(13,27,42,1));">🏯</div>
+        <div class="card-body">
+          <div>
+            <span class="badge badge-new" style="font-size:0.55rem;padding:2px 8px;margin-bottom:6px;">NEW</span>
+            <div class="card-title">PHANTOM RONIN</div>
+            <div class="card-genre">STEALTH · OPEN WORLD</div>
+          </div>
+          <div class="card-price-row">
+            <span class="card-price">$54.99</span>
+            <span class="card-rating">★ 4.8</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="card-glow"></div>
+        <div class="card-art" style="background: linear-gradient(135deg, rgba(0,255,136,0.15), rgba(13,27,42,1));">🌌</div>
+        <div class="card-body">
+          <div>
+            <span class="badge badge-sale" style="font-size:0.55rem;padding:2px 8px;margin-bottom:6px;">-50%</span>
+            <div class="card-title">NEBULA PROTOCOL</div>
+            <div class="card-genre">STRATEGY · SCI-FI</div>
+          </div>
+          <div class="card-price-row">
+            <span class="card-price">$19.99</span>
+            <span class="card-rating">★ 4.6</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="card-glow"></div>
+        <div class="card-art" style="background: linear-gradient(135deg, rgba(0,102,255,0.2), rgba(13,27,42,1));">🤖</div>
+        <div class="card-body">
+          <div>
+            <div class="card-title">IRON GENESIS</div>
+            <div class="card-genre">FPS · MULTIPLAYER</div>
+          </div>
+          <div class="card-price-row">
+            <span class="card-price" style="color:var(--neon-green);">FREE</span>
+            <span class="card-rating">★ 4.4</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section style="padding-top: 0;">
+  <div class="section-header">
+    <div>
+      <div class="section-label">BROWSE</div>
+      <h2 class="section-title">CATEGORIES</h2>
+    </div>
+  </div>
+  <div class="categories-grid">
+    <div class="cat-item">
+      <span class="cat-icon">⚔️</span>
+      <div class="cat-name">Action RPG</div>
+      <span class="cat-count">1,240 GAMES</span>
+    </div>
+    <div class="cat-item">
+      <span class="cat-icon">🚀</span>
+      <div class="cat-name">Sci-Fi</div>
+      <span class="cat-count">890 GAMES</span>
+    </div>
+    <div class="cat-item">
+      <span class="cat-icon">🎯</span>
+      <div class="cat-name">FPS</div>
+      <span class="cat-count">670 GAMES</span>
+    </div>
+    <div class="cat-item">
+      <span class="cat-icon">🏆</span>
+      <div class="cat-name">Sports</div>
+      <span class="cat-count">430 GAMES</span>
+    </div>
+    <div class="cat-item">
+      <span class="cat-icon">🧠</span>
+      <div class="cat-name">Strategy</div>
+      <span class="cat-count">790 GAMES</span>
+    </div>
+    <div class="cat-item">
+      <span class="cat-icon">👾</span>
+      <div class="cat-name">Indie</div>
+      <span class="cat-count">3,100 GAMES</span>
+    </div>
+  </div>
+</section>
+
+<!-- NEW RELEASES -->
+<section style="padding-top: 0;">
+  <div class="section-header">
+    <div>
+      <div class="section-label">JUST DROPPED</div>
+      <h2 class="section-title">NEW RELEASES</h2>
+    </div>
+    <a href="#" class="view-all">View All</a>
+  </div>
+  <div class="games-grid">
+    <div class="game-tile">
+      <div class="tile-art" style="background: radial-gradient(ellipse at 50% 40%, rgba(0,245,255,0.12) 0%, var(--bg-card) 70%);">🌆</div>
+      <div class="tile-overlay"></div>
+      <div class="tile-hover-overlay"></div>
+      <div class="tile-badge cyan">LAUNCH WEEK</div>
+      <div class="tile-content">
+        <div class="tile-title">NEON DISTRICT</div>
+        <div class="tile-sub">OPEN WORLD · CYBERPUNK</div>
+        <div class="tile-price-row">
+          <span class="tile-price">$49.99</span>
+          <button class="add-btn">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-tile">
+      <div class="tile-art" style="background: radial-gradient(ellipse at 50% 40%, rgba(255,0,144,0.12) 0%, var(--bg-card) 70%);">🧬</div>
+      <div class="tile-overlay"></div>
+      <div class="tile-hover-overlay"></div>
+      <div class="tile-badge pink">TRENDING</div>
+      <div class="tile-content">
+        <div class="tile-title">BIO-SIGMA X</div>
+        <div class="tile-sub">HORROR · SURVIVAL</div>
+        <div class="tile-price-row">
+          <span class="tile-price">$34.99</span>
+          <button class="add-btn">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-tile">
+      <div class="tile-art" style="background: radial-gradient(ellipse at 50% 40%, rgba(0,255,136,0.1) 0%, var(--bg-card) 70%);">🌿</div>
+      <div class="tile-overlay"></div>
+      <div class="tile-hover-overlay"></div>
+      <div class="tile-badge green">FREE</div>
+      <div class="tile-content">
+        <div class="tile-title">TERRA ZERO</div>
+        <div class="tile-sub">EXPLORATION · PUZZLE</div>
+        <div class="tile-price-row">
+          <span class="tile-price free">FREE</span>
+          <button class="add-btn" style="border-color:rgba(0,255,136,0.3);color:var(--neon-green);">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-tile">
+      <div class="tile-art" style="background: radial-gradient(ellipse at 50% 40%, rgba(255,107,0,0.12) 0%, var(--bg-card) 70%);">🐉</div>
+      <div class="tile-overlay"></div>
+      <div class="tile-hover-overlay"></div>
+      <div class="tile-badge" style="background:rgba(255,107,0,0.15);color:var(--neon-orange);border-right:2px solid var(--neon-orange);">PRE-ORDER</div>
+      <div class="tile-content">
+        <div class="tile-title">DRAGON EPOCH</div>
+        <div class="tile-sub">FANTASY · MMORPG</div>
+        <div class="tile-price-row">
+          <span class="tile-price" style="color:var(--neon-orange);text-shadow:0 0 10px rgba(255,107,0,0.3);">$59.99</span>
+          <button class="add-btn" style="border-color:rgba(255,107,0,0.3);color:var(--neon-orange);">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEALS -->
+<section class="deals-section">
+  <div class="section-header">
+    <div>
+      <div class="section-label">LIMITED TIME</div>
+      <h2 class="section-title">FLASH DEALS</h2>
+    </div>
+    <a href="#" class="view-all" style="color:var(--neon-pink);">View All Deals</a>
+  </div>
+  <div class="deals-grid">
+    <div class="deal-card">
+      <span class="deal-art">⚡</span>
+      <div class="deal-title">SPEED FORCE ZERO</div>
+      <div class="deal-desc">A breathtaking racing simulator with 200+ tracks and next-gen physics engine.</div>
+      <div class="deal-bottom">
+        <div class="deal-price-group">
+          <span class="deal-original">$49.99</span>
+          <span class="deal-price">$9.99</span>
+          <span class="deal-save">SAVE $40</span>
+        </div>
+        <div class="deal-countdown">
+          <span class="countdown-label">ENDS IN</span>
+          <div class="countdown-time" id="cd1">05:42:17</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="deal-card">
+      <span class="deal-art">🔮</span>
+      <div class="deal-title">ARCANE VEIL</div>
+      <div class="deal-desc">Award-winning dark fantasy RPG with 80+ hours of handcrafted story content.</div>
+      <div class="deal-bottom">
+        <div class="deal-price-group">
+          <span class="deal-original">$69.99</span>
+          <span class="deal-price">$20.99</span>
+          <span class="deal-save">SAVE $49</span>
+        </div>
+        <div class="deal-countdown">
+          <span class="countdown-label">ENDS IN</span>
+          <div class="countdown-time" id="cd2">11:08:55</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="deal-card">
+      <span class="deal-art">🛸</span>
+      <div class="deal-title">GALAXY FRINGES</div>
+      <div class="deal-desc">Explore a procedurally generated galaxy with a crew of alien companions.</div>
+      <div class="deal-bottom">
+        <div class="deal-price-group">
+          <span class="deal-original">$39.99</span>
+          <span class="deal-price">$7.99</span>
+          <span class="deal-save">SAVE $32</span>
+        </div>
+        <div class="deal-countdown">
+          <span class="countdown-label">ENDS IN</span>
+          <div class="countdown-time" id="cd3">23:59:01</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo">
+        NEXUS GRID
+        <span>// DIGITAL GAME STORE</span>
+      </div>
+      <p class="footer-tagline">The ultimate digital storefront for gamers. Instant delivery, secure payments, and a lifetime library.</p>
+      <div class="footer-social">
+        <button class="social-btn">𝕏</button>
+        <button class="social-btn">▶</button>
+        <button class="social-btn">💬</button>
+        <button class="social-btn">📡</button>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>STORE</h4>
+      <ul>
+        <li><a href="#">New Releases</a></li>
+        <li><a href="#">Top Sellers</a></li>
+        <li><a href="#">Upcoming</a></li>
+        <li><a href="#">Free to Play</a></li>
+        <li><a href="#">Early Access</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>ACCOUNT</h4>
+      <ul>
+        <li><a href="#">Library</a></li>
+        <li><a href="#">Wishlist</a></li>
+        <li><a href="#">Profile</a></li>
+        <li><a href="#">Wallet</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>SUPPORT</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Refunds</a></li>
+        <li><a href="#">Community</a></li>
+        <li><a href="#">API Docs</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 <span>NEXUS GRID</span> · ALL RIGHTS RESERVED · BUILT FOR GAMERS</div>
+    <div class="status-bar">
+      <div class="status-item">
+        <div class="status-dot"></div>
+        ALL SYSTEMS OPERATIONAL
+      </div>
+      <div class="status-item" style="color:var(--neon-cyan);">
+        VER 4.2.1
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('button, a, .game-tile, .game-card, .cat-item, .deal-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1.5)';
+      cursor.style.background = 'var(--neon-pink)';
+      ring.style.transform = 'translate(-50%,-50%) scale(1.4)';
+      ring.style.borderColor = 'rgba(255,0,144,0.6)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      cursor.style.background = 'var(--neon-cyan)';
+      ring.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.borderColor = 'rgba(0,245,255,0.5)';
+    });
+  });
+
+  // COUNTDOWN TIMERS
+  function parseTime(str) {
+    const [h, m, s] = str.split(':').map(Number);
+    return h * 3600 + m * 60 + s;
+  }
+
+  function formatTime(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+  }
+
+  const countdowns = ['cd1', 'cd2', 'cd3'].map(id => ({
+    el: document.getElementById(id),
+    val: parseTime(document.getElementById(id).textContent)
+  }));
+
+  setInterval(() => {
+    countdowns.forEach(cd => {
+      if (cd.val > 0) {
+        cd.val--;
+        cd.el.textContent = formatTime(cd.val);
+      }
+    });
+  }, 1000);
+
+  // INTERSECTION OBSERVER for subtle fade-in on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.game-tile, .deal-card, .cat-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease, border-color 0.3s, box-shadow 0.3s';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
